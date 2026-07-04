@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New Post – RoboFeed</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0d1117;
+      color: #c9d1d9;
+      font-family: 'Courier New', monospace;
+      padding: 2rem;
+    }
+    .container { max-width: 560px; margin: auto; }
+    h1 { color: #58a6ff; margin-bottom: 1rem; }
+    label { display: block; margin-bottom: 0.3rem; }
+    textarea, input[type="text"] {
+      width: 100%;
+      background: #21262d;
+      border: 1px solid #30363d;
+      color: #c9d1d9;
+      padding: 0.6rem;
+      border-radius: 4px;
+      font-family: inherit;
+      margin-bottom: 1rem;
+    }
+    textarea { min-height: 120px; }
+    button {
+      background: #238636;
+      color: #fff;
+      border: none;
+      padding: 0.6rem 1.5rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    button:hover { background: #2ea043; }
+    a { color: #58a6ff; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .flash { background: #21262d; border: 1px solid #f85149; color: #f85149; padding: 0.5rem; border-radius: 4px; margin-bottom: 1rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>⚙️ New Build Post</h1>
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for msg in messages %}
+          <div class="flash">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    <form method="POST">
+      <label for="content">What did you build / break / learn?</label>
+      <textarea id="content" name="content" placeholder="Just blew up a motor on the test bench… details below" required></textarea>
+      <label for="media_url">Media URL (optional – image / video link)</label>
+      <input type="text" id="media_url" name="media_url" placeholder="https://example.com/robot-fail.mp4">
+      <button type="submit">Publish</button>
+    </form>
+    <p style="margin-top: 1rem;"><a href="{{ url_for('feed') }}">← Back to feed</a></p>
+  </div>
+</body>
+</html>
+<!-- nudge -->
