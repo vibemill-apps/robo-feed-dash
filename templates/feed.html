@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RoboFeed</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0d1117;
+      color: #c9d1d9;
+      font-family: 'Courier New', monospace;
+      padding: 1.5rem;
+    }
+    .container { max-width: 720px; margin: auto; }
+    h1 {
+      color: #58a6ff;
+      text-align: center;
+      margin-bottom: 1.5rem;
+      font-size: 2.2rem;
+    }
+    h1 span { color: #f0883e; }
+    nav {
+      text-align: right;
+      margin-bottom: 1rem;
+    }
+    nav a {
+      color: #58a6ff;
+      text-decoration: none;
+      font-size: 0.95rem;
+      margin-left: 0.8rem;
+    }
+    nav a:hover { text-decoration: underline; }
+    .flash {
+      background: #21262d;
+      border: 1px solid #f85149;
+      color: #f85149;
+      padding: 0.5rem 1rem;
+      border-radius: 4px;
+      margin-bottom: 1rem;
+    }
+    .post {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+    .post .author {
+      color: #8b949e;
+      font-size: 0.85rem;
+      margin-bottom: 0.3rem;
+    }
+    .post .author strong { color: #c9d1d9; }
+    .post .content { font-size: 1.05rem; line-height: 1.5; }
+    .post .meta {
+      margin-top: 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      font-size: 0.9rem;
+    }
+    .post .meta a {
+      color: #58a6ff;
+      text-decoration: none;
+    }
+    .post .meta a:hover { text-decoration: underline; }
+    .post .reaction-form { display: inline; }
+    .post .reaction-form button {
+      background: none;
+      border: none;
+      color: #f0883e;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+    .post .reaction-form button:hover { color: #ffa657; }
+    .post .media {
+      max-width: 100%;
+      margin-top: 0.5rem;
+      border-radius: 4px;
+    }
+    .btn-new {
+      display: inline-block;
+      background: #238636;
+      color: #fff;
+      padding: 0.5rem 1.2rem;
+      border-radius: 6px;
+      text-decoration: none;
+      margin-bottom: 1.5rem;
+    }
+    .btn-new:hover { background: #2ea043; }
+    footer {
+      text-align: center;
+      margin-top: 2rem;
+      font-size: 0.8rem;
+      color: #484f58;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🤖 Robo<span>Feed</span></h1>
+    <nav>
+      {% if 'username' in session %}
+        <span>👤 {{ session['username'] }}</span>
+        <a href="{{ url_for('new_post') }}">+ New Post</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+      {% else %}
+        <a href="{{ url_for('login') }}">Login</a>
+        <a href="{{ url_for('register') }}">Register</a>
+      {% endif %}
+    </nav>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for msg in messages %}
+          <div class="flash">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <a class="btn-new" href="{{ url_for('new_post') }}">⚡ Share a build</a>
+
+    {% for post in posts %}
+      <div class="post">
+        <div class="author"><strong>{{ post['username'] }}</strong> · {{ post['created_at'][:16] }}</div>
+        <div class="content">{{ post['content'] }}</div>
+        {% if post['media_url'] %}
+          <img class="media" src="{{ post['media_url'] }}" alt="build media">
+        {% endif %}
+        <div class="meta">
+          <form class="reaction-form" method="POST" action="{{ url_for('like_post', post_id=post['id']) }}">
+            <button type="submit">❤️ {{ post['like_count'] }}</button>
+          </form>
+          <a href="{{ url_for('post_detail', post_id=post['id']) }}">💬 {{ post['comment_count'] }} comments</a>
+        </div>
+      </div>
+    {% else %}
+      <p style="text-align:center; color:#8b949e;">No builds yet. Be the first!</p>
+    {% endfor %}
+    <footer>RoboFeed – celebrate failures, share wins</footer>
+  </div>
+</body>
+</html>
