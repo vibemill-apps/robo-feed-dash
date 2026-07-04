@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Post – RoboFeed</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0d1117;
+      color: #c9d1d9;
+      font-family: 'Courier New', monospace;
+      padding: 1.5rem;
+    }
+    .container { max-width: 720px; margin: auto; }
+    h1 { color: #58a6ff; margin-bottom: 1rem; }
+    .post {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .post .author { color: #8b949e; font-size: 0.85rem; margin-bottom: 0.3rem; }
+    .post .author strong { color: #c9d1d9; }
+    .post .content { font-size: 1.05rem; line-height: 1.5; }
+    .post .meta { margin-top: 0.6rem; }
+    .post .media { max-width: 100%; margin-top: 0.5rem; border-radius: 4px; }
+    .comment {
+      border-left: 2px solid #30363d;
+      padding-left: 1rem;
+      margin: 0.5rem 0 0.5rem 1rem;
+    }
+    .comment .author { color: #8b949e; font-size: 0.8rem; }
+    .comment .content { margin: 0.2rem 0; }
+    .comment.reply { margin-left: 2rem; }
+    textarea {
+      width: 100%; background: #21262d; border: 1px solid #30363d;
+      color: #c9d1d9; padding: 0.5rem; border-radius: 4px;
+      font-family: inherit; margin-bottom: 0.5rem; min-height: 60px;
+    }
+    button {
+      background: #238636; color: #fff; border: none;
+      padding: 0.4rem 1rem; border-radius: 4px; cursor: pointer;
+    }
+    button:hover { background: #2ea043; }
+    a { color: #58a6ff; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .flash { background: #21262d; border: 1px solid #f85149; color: #f85149; padding: 0.5rem; border-radius: 4px; margin-bottom: 1rem; }
+    .reaction-form { display: inline; }
+    .reaction-form button { background: none; border: none; color: #f0883e; font-size: 1.1rem; cursor: pointer; }
+    .reaction-form button:hover { color: #ffa657; }
+    footer { text-align: center; margin-top: 2rem; font-size: 0.8rem; color: #484f58; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a href="{{ url_for('feed') }}">← Back to feed</a>
+    <h1>🔧 Build Detail</h1>
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for msg in messages %}
+          <div class="flash">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="post">
+      <div class="author"><strong>{{ post['username'] }}</strong> · {{ post['created_at'][:16] }}</div>
+      <div class="content">{{ post['content'] }}</div>
+      {% if post['media_url'] %}
+        <img class="media" src="{{ post['media_url'] }}" alt="build media">
+      {% endif %}
+      <div class="meta">
+        <form class="reaction-form" method="POST" action="{{ url_for('like_post', post_id=post['id']) }}">
+          <button type="submit">❤️ {{ like_count }}</button>
+        </form>
+      </div>
+    </div>
+
+    <h3 style="margin-bottom: 0.8rem;">💬 Comments ({{ comments|length }})</h3>
+    {% if 'user_id' in session %}
+      <form method="POST" action="{{ url_for('new_comment', post_id=post['id']) }}">
+        <textarea name="content" placeholder="Advice, memes, or 'same here'..." required></textarea>
+        <button type="submit">Post Comment</button>
+      </form>
+    {% else %}
+      <p style="color:#8b949e;"><a href="{{ url_for('login') }}">Log in</a> to comment.</p>
+    {% endif %}
+
+    {% for c in comments %}
+      <div class="comment">
+        <div class="author"><strong>{{ c['username'] }}</strong> · {{ c['created_at'][:16] }}</div>
+        <div class="content">{{ c['content'] }}</div>
+      </div>
+    {% else %}
+      <p style="color:#484f58; margin-top:1rem;">No comments yet. Be the first!</p>
+    {% endfor %}
+
+    <footer>RoboFeed – build, break, learn, share</footer>
+  </div>
+</body>
+</html>
+<!-- good enough -->
